@@ -93,6 +93,7 @@ TRUENAS_API_KEY=your-api-key-here
 TRUENAS_VERIFY_SSL=true
 TRUENAS_LOG_LEVEL=INFO
 TRUENAS_ENV=production
+TRUENAS_MCP_TRANSPORT=http    # "http" (default) or "stdio" — see "Transport modes" below
 ```
 
 Or export them in your shell:
@@ -102,7 +103,23 @@ export TRUENAS_URL="https://your-truenas-server.local"
 export TRUENAS_API_KEY="your-api-key-here"
 ```
 
-## Claude Desktop Setup
+## Transport modes
+
+The server picks its MCP transport from `TRUENAS_MCP_TRANSPORT`:
+
+- **`http` (default)** — streamable-http on `http://127.0.0.1:8000/mcp`, loopback only, no app-level auth. Intended to run behind a reverse proxy (nginx, Caddy, Traefik) that terminates TLS and authenticates clients. Start the server manually:
+
+  ```bash
+  export TRUENAS_URL="https://your-truenas-server.local"
+  export TRUENAS_API_KEY="your-api-key-here"
+  truenas-mcp-server
+  ```
+
+  Point any MCP client that supports streamable-http at the proxied URL.
+
+- **`stdio`** — the server runs as a subprocess spawned by the MCP client over stdin/stdout. This is what Claude Desktop and Claude Code expect. You must set `TRUENAS_MCP_TRANSPORT=stdio` in the client's `env` block, otherwise the server tries to listen on HTTP and the subprocess handshake fails.
+
+## Claude Desktop Setup (stdio)
 
 ### Step 1: Install uv (if not already installed)
 
@@ -122,7 +139,7 @@ Edit your Claude Desktop configuration file:
 **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 **Linux**: `~/.config/Claude/claude_desktop_config.json`
 
-Add the TrueNAS MCP server configuration:
+Add the TrueNAS MCP server configuration. `TRUENAS_MCP_TRANSPORT=stdio` is required — the server defaults to HTTP, and Claude Desktop needs stdio:
 
 ```json
 {
@@ -133,7 +150,8 @@ Add the TrueNAS MCP server configuration:
       "env": {
         "TRUENAS_URL": "https://your-truenas-server.local",
         "TRUENAS_API_KEY": "your-api-key-here",
-        "TRUENAS_VERIFY_SSL": "false"
+        "TRUENAS_VERIFY_SSL": "false",
+        "TRUENAS_MCP_TRANSPORT": "stdio"
       }
     }
   }
@@ -150,7 +168,8 @@ Add the TrueNAS MCP server configuration:
       "env": {
         "TRUENAS_URL": "https://your-truenas-server.local",
         "TRUENAS_API_KEY": "your-api-key-here",
-        "TRUENAS_VERIFY_SSL": "false"
+        "TRUENAS_VERIFY_SSL": "false",
+        "TRUENAS_MCP_TRANSPORT": "stdio"
       }
     }
   }

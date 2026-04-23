@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `TRUENAS_MCP_TRANSPORT` environment variable to select the MCP transport: `http` (default, streamable-http on `127.0.0.1:8000/mcp`, intended for running behind a reverse proxy) or `stdio` (for Claude Desktop / Claude Code, which spawn the server as a subprocess).
+
+### Changed
+- **BREAKING**: The default MCP transport is now `http` instead of `stdio`. Claude Desktop and Claude Code configurations must explicitly set `TRUENAS_MCP_TRANSPORT=stdio` in their `env` block, otherwise the subprocess handshake will fail because the server starts a uvicorn listener instead of reading from stdin. The bundled example configs (`claude_config_example.json`, `claude_desktop_config_direct.json`) have been updated accordingly.
+
 ## [4.0.0] - 2025-01-16
 
 ### Major Optimizations & Production Enhancements

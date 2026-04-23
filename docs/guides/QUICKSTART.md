@@ -65,7 +65,8 @@ python test_connection.py
       "env": {
         "TRUENAS_URL": "https://192.168.1.100",
         "TRUENAS_API_KEY": "your-api-key",
-        "TRUENAS_VERIFY_SSL": "false"
+        "TRUENAS_VERIFY_SSL": "false",
+        "TRUENAS_MCP_TRANSPORT": "stdio"
       }
     }
   }
@@ -81,6 +82,8 @@ Ask Claude:
 - "Show me my storage pools"
 - "Create a dataset called 'photos' in the tank pool"
 - "What's the status of my main pool?"
+
+> `TRUENAS_MCP_TRANSPORT=stdio` is required in the config above — the server defaults to streamable-http (for reverse-proxied deployments) and Claude Desktop needs stdio. See INSTALL.md → "Transport modes".
 
 ## Troubleshooting
 

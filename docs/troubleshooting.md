@@ -82,6 +82,18 @@ If you get SSL certificate verification errors with self-signed certificates:
 2. API keys typically start with "1-" or "2-"
 3. Check for extra spaces or line breaks in the .env file
 
+### HTTP transport: port 8000 already in use
+
+The server defaults to streamable-http and binds to `127.0.0.1:8000`. If that port is taken:
+
+1. `ss -tlnp | grep 8000` — find the process holding the port and stop it.
+2. If you only need the Claude Desktop / Claude Code flow, set `TRUENAS_MCP_TRANSPORT=stdio` so the server doesn't try to listen at all.
+3. Only one HTTP instance is supported per port — run additional servers on separate machines or adjust the reverse proxy accordingly.
+
+### Claude Desktop / Code: "server exited immediately" or handshake failure
+
+Claude Desktop and Claude Code talk to MCP servers over stdio. Since the server defaults to HTTP, you must set `TRUENAS_MCP_TRANSPORT=stdio` in the client's `env` block — otherwise the server starts a uvicorn listener and never reads from stdin, and the client times out.
+
 ## Getting Help
 
 If you're still having issues:

@@ -70,7 +70,11 @@ RATE_LIMIT_PER_MINUTE=60
 ### Running the Server
 
 ```bash
+# Default: streamable-http on 127.0.0.1:8000/mcp — intended to run behind a reverse proxy.
 truenas-mcp-server
+
+# stdio — when the MCP client (Claude Desktop/Code) spawns the server as a subprocess.
+TRUENAS_MCP_TRANSPORT=stdio truenas-mcp-server
 ```
 
 ## Architecture

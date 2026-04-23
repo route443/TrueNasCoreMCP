@@ -82,6 +82,7 @@ TRUENAS_ENV=production                     # Environment (development/staging/pr
 TRUENAS_HTTP_TIMEOUT=30                    # HTTP timeout in seconds
 TRUENAS_ENABLE_DESTRUCTIVE_OPS=false      # Enable delete operations
 TRUENAS_ENABLE_DEBUG_TOOLS=false          # Enable debug tools
+TRUENAS_MCP_TRANSPORT=http                # Transport: "http" (default) or "stdio"
 ```
 
 ### Getting Your API Key
@@ -91,7 +92,29 @@ TRUENAS_ENABLE_DEBUG_TOOLS=false          # Enable debug tools
 3. Click **Add** and create a new API key
 4. Copy the key immediately (it won't be shown again)
 
-### Claude Desktop Configuration
+### Transport Modes
+
+The server supports two MCP transports. Pick the one that matches how you connect:
+
+#### HTTP — default (for reverse-proxied deployments)
+
+Runs as a long-lived streamable-http service on `http://127.0.0.1:8000/mcp`. Put a reverse proxy (nginx, Caddy, Traefik) in front to terminate TLS and enforce access control — the server binds to loopback only and has no built-in authentication.
+
+```bash
+export TRUENAS_URL=https://your-truenas-server.local
+export TRUENAS_API_KEY=your-api-key-here
+truenas-mcp-server
+```
+
+Quick liveness check (GET returns `405`/`400` — the endpoint is `POST`-only):
+
+```bash
+curl -i http://127.0.0.1:8000/mcp
+```
+
+#### stdio — for Claude Desktop / Claude Code
+
+Claude Desktop and Claude Code spawn the server as a subprocess and talk to it over stdin/stdout. Set `TRUENAS_MCP_TRANSPORT=stdio` so the default doesn't conflict with that model.
 
 **Add to your Claude Desktop config** (`claude_desktop_config.json`):
 
@@ -104,7 +127,8 @@ TRUENAS_ENABLE_DEBUG_TOOLS=false          # Enable debug tools
       "env": {
         "TRUENAS_URL": "https://your-truenas-server.local",
         "TRUENAS_API_KEY": "your-api-key-here",
-        "TRUENAS_VERIFY_SSL": "false"
+        "TRUENAS_VERIFY_SSL": "false",
+        "TRUENAS_MCP_TRANSPORT": "stdio"
       }
     }
   }
