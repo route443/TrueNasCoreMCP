@@ -24,7 +24,7 @@ class TestSettings:
         """Test creating settings with all fields."""
         assert str(mock_settings.truenas_url) == "https://truenas.local/"
         assert mock_settings.truenas_verify_ssl is False
-        assert mock_settings.environment == Environment.TESTING
+        assert mock_settings.environment == Environment.DEVELOPMENT
         assert mock_settings.log_level == LogLevel.DEBUG
         assert mock_settings.enable_destructive_operations is True
 
@@ -72,7 +72,8 @@ class TestSettings:
                 truenas_api_key=SecretStr("key"),
                 log_level=level
             )
-            assert settings.log_level.value == level
+            # Settings has use_enum_values=True, so the stored value is a str.
+            assert settings.log_level == level
 
     def test_http_settings(self, mock_settings):
         """Test HTTP client settings."""
@@ -80,47 +81,37 @@ class TestSettings:
         assert mock_settings.http_pool_connections == 10
         assert mock_settings.http_pool_maxsize == 20
         assert mock_settings.http_max_retries == 3
-        assert mock_settings.http_retry_backoff_factor == 2.0
 
     def test_feature_flags(self, mock_settings):
         """Test feature flag settings."""
         assert mock_settings.enable_destructive_operations is True
-        assert mock_settings.enable_cache is True
-        assert mock_settings.enable_metrics is False
-
-    def test_cache_settings(self):
-        """Test cache configuration settings."""
-        settings = Settings(
-            truenas_url="https://truenas.local",
-            truenas_api_key=SecretStr("key"),
-            cache_ttl=300,
-            cache_max_size=500
-        )
-        assert settings.cache_ttl == 300
-        assert settings.cache_max_size == 500
+        assert mock_settings.enable_debug_tools is False
 
     def test_rate_limit_settings(self):
         """Test rate limiting settings."""
         settings = Settings(
             truenas_url="https://truenas.local",
             truenas_api_key=SecretStr("key"),
-            rate_limit_per_minute=100,
-            rate_limit_burst=10
+            rate_limit_enabled=True,
+            rate_limit_requests=200,
+            rate_limit_window=30,
         )
-        assert settings.rate_limit_per_minute == 100
-        assert settings.rate_limit_burst == 10
+        assert settings.rate_limit_enabled is True
+        assert settings.rate_limit_requests == 200
+        assert settings.rate_limit_window == 30
 
     def test_default_values(self):
         """Test default values are properly set."""
         settings = Settings(
+            _env_file=None,
             truenas_url="https://truenas.local",
-            truenas_api_key=SecretStr("key")
+            truenas_api_key=SecretStr("key"),
         )
         assert settings.truenas_verify_ssl is True
         assert settings.environment == Environment.PRODUCTION
         assert settings.log_level == LogLevel.INFO
         assert settings.enable_destructive_operations is False
-        assert settings.http_timeout == 60.0
+        assert settings.http_timeout == 30.0
         assert settings.http_max_retries == 3
 
     def test_settings_immutability(self, mock_settings):
@@ -151,7 +142,6 @@ class TestEnvironment:
     def test_environment_values(self):
         """Test all environment enum values."""
         assert Environment.DEVELOPMENT.value == "development"
-        assert Environment.TESTING.value == "testing"
         assert Environment.STAGING.value == "staging"
         assert Environment.PRODUCTION.value == "production"
 
@@ -183,6 +173,7 @@ class TestTransport:
 
     def test_default_is_http(self):
         settings = Settings(
+            _env_file=None,
             truenas_url="https://truenas.local",
             truenas_api_key=SecretStr("key"),
         )

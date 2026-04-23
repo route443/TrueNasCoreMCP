@@ -23,7 +23,7 @@ class TestTrueNASError:
         """Test basic exception creation."""
         error = TrueNASError("Test error")
         assert str(error) == "Test error"
-        assert error.details is None
+        assert error.details == {}
 
     def test_exception_with_details(self):
         """Test exception with details dict."""
