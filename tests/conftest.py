@@ -12,6 +12,16 @@ from truenas_mcp_server.config.settings import Settings
 from truenas_mcp_server.client.http_client import TrueNASClient
 
 
+# Manual smoke scripts that happen to match the `test_*.py` collection pattern
+# but are meant to be run directly with `python` against a live TrueNAS —
+# they are not unit tests and do not play with pytest-asyncio.
+collect_ignore = [
+    "test_api_direct.py",
+    "test_connection.py",
+    "test_phase2.py",
+]
+
+
 # ============================================================================
 # Pytest Configuration
 # ============================================================================
@@ -34,17 +44,17 @@ def event_loop():
 def mock_settings() -> Settings:
     """Create mock settings for testing."""
     return Settings(
+        _env_file=None,
         truenas_url="https://truenas.local",
         truenas_api_key=SecretStr("test-api-key-1234567890"),
         truenas_verify_ssl=False,
-        environment="testing",
+        environment="development",
         log_level="DEBUG",
         enable_destructive_operations=True,
         http_timeout=30.0,
         http_pool_connections=10,
         http_pool_maxsize=20,
         http_max_retries=3,
-        http_retry_backoff_factor=2.0,
     )
 
 
@@ -52,6 +62,7 @@ def mock_settings() -> Settings:
 def production_settings() -> Settings:
     """Create production-like settings for testing."""
     return Settings(
+        _env_file=None,
         truenas_url="https://truenas.example.com",
         truenas_api_key=SecretStr("prod-api-key-1234567890abcdef"),
         truenas_verify_ssl=True,
