@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError, SecretStr
 
-from truenas_mcp_server.config.settings import Settings, Environment, LogLevel
+from truenas_mcp_server.config.settings import Settings, Environment, LogLevel, Transport
 
 
 class TestSettings:
@@ -176,3 +176,38 @@ class TestLogLevel:
         """Test log level comparison."""
         assert LogLevel.DEBUG == "DEBUG"
         assert LogLevel.ERROR == "ERROR"
+
+
+class TestTransport:
+    """Test MCP transport configuration."""
+
+    def test_default_is_http(self):
+        settings = Settings(
+            truenas_url="https://truenas.local",
+            truenas_api_key=SecretStr("key"),
+        )
+        assert settings.mcp_transport == Transport.HTTP
+
+    def test_stdio_value(self):
+        settings = Settings(
+            truenas_url="https://truenas.local",
+            truenas_api_key=SecretStr("key"),
+            mcp_transport="stdio",
+        )
+        assert settings.mcp_transport == Transport.STDIO
+
+    def test_env_var_loading(self, monkeypatch):
+        monkeypatch.setenv("TRUENAS_MCP_TRANSPORT", "stdio")
+        settings = Settings(
+            truenas_url="https://truenas.local",
+            truenas_api_key=SecretStr("key"),
+        )
+        assert settings.mcp_transport == Transport.STDIO
+
+    def test_invalid_value_rejected(self):
+        with pytest.raises(ValidationError):
+            Settings(
+                truenas_url="https://truenas.local",
+                truenas_api_key=SecretStr("key"),
+                mcp_transport="grpc",
+            )

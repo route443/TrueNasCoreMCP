@@ -193,10 +193,13 @@ class TrueNASMCPServer:
         loop — avoiding the "Event loop is closed" error that occurs
         when asyncio.run() is called separately.
         """
-        logger.info(f"Starting {self.name}...")
+        # "http" maps to FastMCP's streamable-http transport, which binds
+        # to 127.0.0.1:8000/mcp by default — intended for reverse-proxying.
+        transport = {"stdio": "stdio", "http": "streamable-http"}[self.settings.mcp_transport]
+        logger.info(f"Starting {self.name} (transport={transport})...")
 
         try:
-            self.mcp.run()
+            self.mcp.run(transport=transport)
         except KeyboardInterrupt:
             logger.info(f"\n{self.name} shutting down...")
         except Exception as e:

@@ -8,7 +8,8 @@
       "env": {
         "TRUENAS_URL": "https://192.168.1.100",
         "TRUENAS_API_KEY": "your-api-key-here",
-        "TRUENAS_VERIFY_SSL": "false"
+        "TRUENAS_VERIFY_SSL": "false",
+        "TRUENAS_MCP_TRANSPORT": "stdio"
       }
     }
   }

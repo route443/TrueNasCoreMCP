@@ -27,6 +27,12 @@ class Environment(str, Enum):
     PRODUCTION = "production"
 
 
+class Transport(str, Enum):
+    """MCP transport mode"""
+    STDIO = "stdio"
+    HTTP = "http"
+
+
 class Settings(BaseSettings):
     """
     Application settings with validation
@@ -65,7 +71,13 @@ class Settings(BaseSettings):
         description="Logging level",
         validation_alias="TRUENAS_LOG_LEVEL"
     )
-    
+
+    mcp_transport: Transport = Field(
+        default=Transport.HTTP,
+        description="MCP transport: 'http' (default, streamable-http on 127.0.0.1:8000/mcp) or 'stdio' (for Claude Desktop/Code)",
+        validation_alias="TRUENAS_MCP_TRANSPORT",
+    )
+
     # HTTP Client Settings
     http_timeout: float = Field(
         default=30.0,
